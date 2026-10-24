@@ -1,0 +1,248 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createTestTrack } from './levels/TestTrack.js';
+import { level1 } from './levels/Level1.js';
+import { CheckpointManager } from './core/CheckpointManager.js';
+
+import { createCityTrack } from './levels/CityTrack.js';
+
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x101820);
+
+// Llamamos a la pista
+createCityTrack(scene);
+
+// Llamamos al checkpoint
+const checkpointManager = new CheckpointManager(level1);
+
+//createTestTrack(scene);
+
+const camera = new THREE.PerspectiveCamera(
+    60,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+camera.position.set(0, 3, 7);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(
+    window.innerWidth,  // Tamaño de la pantalla
+    window.innerHeight  // Tamaño de la pantalla
+);
+
+document.body.appendChild(renderer.domElement);
+
+const ambientLight = new THREE.HemisphereLight(
+    0xffffff,
+    0x444444,
+    2
+);
+
+scene.add(ambientLight);
+
+const sunLight = new THREE.DirectionalLight(
+    0xffffff,
+    3
+);
+
+sunLight.position.set(5, 12, 8);
+
+scene.add(sunLight);
+
+// Creamos un suelo de prueba
+const geometry = new THREE.PlaneGeometry(150, 150);
+
+const material = new THREE.MeshStandardMaterial({
+    color: 0x347a35,
+    side: THREE.DoubleSide
+});
+
+const ground = new THREE.Mesh(geometry, material);
+
+// Rotamos el suelo para que quede horizontal
+ground.rotation.x = -Math.PI / 2;
+
+//scene.add(ground);
+
+// Creamos el cargador de modelos 3D.
+const loader = new GLTFLoader();
+
+// Variable donde guardaremos el modelo del BMW.
+let car;
+
+const keys = {};
+
+// Detectamos cuando el jugador presiona una tecla
+window.addEventListener('keydown', (event) => {
+    keys[event.key.toLowerCase()] = true;
+});
+
+window.addEventListener('keyup', (event) => {
+    keys[event.key.toLowerCase()] = false;
+});
+
+let speed = 0;
+
+// Configuración del movimiento
+const acceleration = 8;
+const braking = 12;
+const friction = 4;
+
+const maxSpeed = 20;
+const maxReverseSpeed = -6;
+
+// Velocidad de giro del vehículo
+const turnSpeed = 1.8;
+
+// Reloj para calcular el tiempo entre fotogramas
+const clock = new THREE.Clock();
+
+function updateCar(delta) {
+
+    // Si el BMW todavía no ha cargado, no hacemos nada
+    if (!car) return;
+
+    if (keys['w']) {speed += acceleration * delta;}
+
+    if (keys['s']) {speed -= braking * delta;}
+
+    // El coche pierde velocidad cuando no aceleramos ni frenamos
+    if (!keys['w'] && !keys['s']) {
+
+        if (speed > 0) {
+            speed = Math.max(0, speed - friction * delta);
+        }
+        if (speed < 0) {
+            speed = Math.min(0, speed + friction * delta);
+        }
+    }
+
+    // Limitamos la velocidad máxima y la marcha atrás
+    speed = THREE.MathUtils.clamp(
+        speed,
+        maxReverseSpeed,
+        maxSpeed
+    );
+
+    if (Math.abs(speed) > 0.1) {
+
+        // Al retroceder, el sentido de giro se invierte
+        const direction = Math.sign(speed);
+
+        if (keys['a']) {
+            car.rotation.y += turnSpeed * delta * direction;
+        }
+
+        if (keys['d']) {
+            car.rotation.y -= turnSpeed * delta * direction;
+        }
+    }
+
+    // Mostrar la posición para el checkpoint
+    if (keys['p']) {
+
+        const x = car.position.x.toFixed(2);
+        const y = car.position.y.toFixed(2);
+        const z = car.position.z.toFixed(2);
+
+        console.log(
+            `Checkpoint: { x: ${x}, y: ${y}, z: ${z} }`
+        );
+
+        console.log(
+            `Rotación BMW: ${car.rotation.y.toFixed(2)}`
+        );
+
+        // Evita que se repita mientras mantenemos presionada P
+        keys['p'] = false;
+    }
+
+    const forward = new THREE.Vector3(0, 0, -1);
+
+    forward.applyQuaternion(car.quaternion);
+    car.position.addScaledVector(
+        forward,
+        speed * delta
+    );
+}
+
+function updateCamera(delta) {
+
+    if (!car) return;
+
+    const offset = new THREE.Vector3(0, 3, 7);
+    // Adaptamos a la posición del coche
+    offset.applyQuaternion(car.quaternion);
+
+    // Sumamos la posición actual del vehículo
+    const desiredPosition = car.position.clone().add(offset);
+
+    // Movimiento suave de la cámara
+    const smoothness = 1 - Math.exp(-5 * delta);
+
+    camera.position.lerp(desiredPosition, smoothness);
+
+    const target = car.position.clone();
+    target.y += 1;
+
+    camera.lookAt(target);
+}
+
+
+
+// Cargamos el modelo desde la carpeta assets.
+loader.load(
+    './assets/models/cars/bmw_m4.glb',
+
+    // Esta función se ejecuta cuando el modelo termina de cargar.
+    (gltf) => {
+        car = gltf.scene;
+        car.name = 'BMW M4 CSL';
+        car.position.set(32.12, 0, 146.10);
+
+        car.rotation.y = 0;
+
+        car.scale.setScalar(1);
+
+        scene.add(car);
+
+        camera.lookAt(car.position);
+        console.log('BMW cargado correctamente:', car);
+    },
+    undefined,
+    (error) => {
+        console.error('Error al cargar el BMW:', error);
+    }
+);
+
+// Bucle principal de animación
+function animate() {
+    requestAnimationFrame(animate);
+    const delta = Math.min(clock.getDelta(), 0.05);
+    updateCar(delta);
+    if (car) {
+        checkpointManager.update(car.position);
+    }
+    updateCamera(delta);
+    renderer.render(scene, camera);
+}
+
+// Iniciamos la animación
+animate();
+
+// Adaptamos la escena cuando cambia el tamaño de la ventana
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+});

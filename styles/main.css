@@ -1,0 +1,36 @@
+/* Configuración general de la página */
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #101820;
+    font-family: Arial, sans-serif;
+}
+
+/* El canvas ocupará la pantalla */
+canvas {
+    display: block;
+}
+
+/* Información del videojuego */
+#hud {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    color: white;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 15px;
+    border-radius: 10px;
+    z-index: 10;
+}
+
+#hud h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+#hud p {
+    margin-bottom: 0;
+    font-size: 13px;
+}
