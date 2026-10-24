@@ -1,64 +1,40 @@
-# Apex Racing 3D
+# Roadblock Rush
 
-Juego de carreras 3D en el navegador, hecho con JavaScript y Three.js. Controlas un BMW en distintos circuitos, esquivas obstáculos y compites contra coches rivales.
+Roadblock Rush es un videojuego de conducción 3D desarrollado con JavaScript y Three.js, que permite al jugador conducir un BMW M4 por un circuito urbano.
 
-## Cómo ejecutarlo
+El proyecto se encuentra en desarrollo y tiene como objetivo incorporar diferentes desafíos de conducción, obstáculos y un sistema de progreso por niveles.
 
-Los módulos ES requieren un servidor local (no funciona abriendo el HTML con doble clic):
+## Tecnologías utilizadas
+
+- JavaScript
+- Three.js
+- HTML5
+- CSS3
+- Blender (edición de modelos 3D)
+
+## Funcionalidades implementadas
+
+- Escenario urbano en 3D.
+- Vehículo BMW M4 controlado por el jugador.
+- Movimiento del vehículo mediante teclado.
+- Sistema de checkpoints.
+- Cronómetro de carrera.
+- Detección de superficies.
+
+## Cómo ejecutar el proyecto
+
+El videojuego requiere un servidor local para cargar correctamente los módulos de JavaScript y los modelos 3D.
+
+Desde la carpeta principal del proyecto, ejecutar:
 
 ```bash
-cd apex-racing-3d
-python3 -m http.server 8000
-# o: npx serve .
+python -m http.server 8000
 ```
 
-Luego abre `http://localhost:8000`.
+Luego abrir en el navegador:
 
-## Controles
+http://localhost:8000
 
-| Tecla | Acción |
-|-------|--------|
-| W / ↑ | Acelerar |
-| S / ↓ | Frenar / marcha atrás |
-| A / ← | Girar a la izquierda |
-| D / → | Girar a la derecha |
-| Espacio | Freno de mano |
-| P | Pausa |
+## Estado del proyecto
 
-## Estructura
-
-```
-apex-racing-3d/
-├── index.html          Página principal
-├── README.md           Instrucciones del proyecto
-├── assets/
-│   ├── models/         BMW, rivales y obstáculos
-│   ├── textures/       Texturas
-│   └── audio/          Sonidos
-├── src/
-│   ├── main.js         Inicialización del juego
-│   ├── Game.js         Estados y bucle principal
-│   ├── core/           Escena, cámara y renderizador
-│   ├── entities/       Jugador y coches rivales
-│   ├── controls/       Lectura del teclado
-│   ├── physics/        Colisiones y movimiento
-│   ├── levels/         Circuitos y progresión
-│   └── ui/             HUD, menús y resultados
-├── styles/
-│   └── main.css        Estilos principales
-└── docs/               GDD, diagramas y pruebas
-```
-
-## Estados del juego
-
-`MENU` → `PLAYING` → `PAUSED` → `RESULTS`
-
-## Hoja de ruta
-
-- [ ] Escena, cámara y renderizador (`core/`)
-- [ ] Carga del BMW y movimiento básico (`entities/`, `controls/`)
-- [ ] Colisiones con obstáculos y rivales (`physics/`)
-- [ ] Primer circuito y sistema de vueltas (`levels/`)
-- [ ] HUD, menú y pantalla de resultados (`ui/`)
-- [ ] Audio y texturas finales
-- [ ] Documentación y pruebas (`docs/`)
+En desarrollo.
