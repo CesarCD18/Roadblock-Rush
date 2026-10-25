@@ -15,11 +15,31 @@
   </script>
 </head>
 <body>
-  <canvas id="game-canvas"></canvas>
 
-    <div id="hud">
-        <h2>Roadblock Rush</h2>
-        <p>Proyecto de Computación Gráfica</p>
+    <div id="race-hud">
+        <div>TIEMPO RESTANTE</div>
+        <div id="race-time">01:00</div>
+
+        <div id="checkpoint-progress">
+            CHECKPOINTS: <span id="checkpoint-count">0/6</span>
+        </div>
+
+        <div id="speed-hud">
+            <span id="speed-value">0</span>
+            <span id="speed-unit">km/h</span>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <div id="result-panel">
+            <h1 id="result-title">¡VICTORIA!</h1>
+            <p id="result-message">Nivel 1 completado</p>
+            <p id="result-time">Tiempo restante: 00:00</p>
+
+            <button id="retry-button">
+                REINTENTAR
+            </button>
+        </div>
     </div>
 
   <script type="module" src="src/main.js"></script>

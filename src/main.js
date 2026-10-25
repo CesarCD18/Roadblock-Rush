@@ -3,19 +3,54 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createTestTrack } from './levels/TestTrack.js';
 import { level1 } from './levels/Level1.js';
 import { CheckpointManager } from './core/CheckpointManager.js';
+import { RaceTimer } from './core/RaceTimer.js';
 
 import { createCityTrack } from './levels/CityTrack.js';
 
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0x101820);
+// Cielo panorámico
+const skyLoader = new THREE.TextureLoader();
+
+skyLoader.load(
+    './assets/textures/sky.webp',
+    (texture) => {
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        scene.background = texture;
+    },
+    undefined,
+    (error) => {
+        console.error('Error al cargar el cielo:', error);
+    }
+);
 
 // Llamamos a la pista
 createCityTrack(scene);
 
 // Llamamos al checkpoint
 const checkpointManager = new CheckpointManager(level1);
+
+// Llamamos al cronometro N1
+const raceTimer = new RaceTimer(level1.timeLimit);
+
+const raceTimeElement = document.getElementById('race-time');
+
+const checkpointCountElement = document.getElementById('checkpoint-count');
+
+const speedElement = document.getElementById('speed-value');
+
+// Elementos de la pantalla de resultado
+const resultScreen = document.getElementById('result-screen');
+const resultTitle = document.getElementById('result-title');
+const resultMessage = document.getElementById('result-message');
+const resultTime = document.getElementById('result-time');
+const retryButton = document.getElementById('retry-button');
+
+// Control para mostrar el resultado una sola vez
+let resultShown = false;
 
 //createTestTrack(scene);
 
@@ -30,6 +65,12 @@ camera.position.set(0, 3, 7);
 const renderer = new THREE.WebGLRenderer({
     antialias: true
 });
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+// Suavizar los colores y las zonas iluminadas
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
 
 renderer.setSize(
     window.innerWidth,  // Tamaño de la pantalla
@@ -94,7 +135,7 @@ const acceleration = 8;
 const braking = 12;
 const friction = 4;
 
-const maxSpeed = 20;
+const maxSpeed = 25;
 const maxReverseSpeed = -6;
 
 // Velocidad de giro del vehículo
@@ -212,6 +253,8 @@ loader.load(
 
         scene.add(car);
 
+        raceTimer.start();
+
         camera.lookAt(car.position);
         console.log('BMW cargado correctamente:', car);
     },
@@ -221,14 +264,98 @@ loader.load(
     }
 );
 
+// Mostrar pantalla de victoria o derrota
+function showResult(victory) {
+
+    if (resultShown) return;
+
+    resultShown = true;
+
+    // Detener el cronómetro
+    raceTimer.stop();
+
+    // Detener el vehículo
+    speed = 0;
+
+    // Cambiar entre diseño azul y rojo
+    resultScreen.classList.toggle('defeat', !victory);
+
+    if (victory) {
+
+        resultTitle.textContent = 'VICTORY';
+        resultMessage.textContent = '¡Nivel 1 completado!';
+
+        resultTime.textContent =
+            `Tiempo restante: ${raceTimer.getFormattedTime()}`;
+
+    } else {
+
+        resultTitle.textContent = 'DEFEAT';
+        resultMessage.textContent = '¡Se agotó el tiempo!';
+
+        resultTime.textContent = 'Tiempo restante: 00:00';
+    }
+
+    // Mostrar la pantalla
+    resultScreen.classList.remove('hidden');
+}
+
+// Botón para reiniciar el nivel
+retryButton.addEventListener('click', () => {
+    window.location.reload();
+});
+
 // Bucle principal de animación
 function animate() {
     requestAnimationFrame(animate);
     const delta = Math.min(clock.getDelta(), 0.05);
-    updateCar(delta);
-    if (car) {
-        checkpointManager.update(car.position);
+
+    raceTimer.update(delta);
+
+    if (raceTimeElement) {
+        raceTimeElement.textContent = raceTimer.getFormattedTime();
+
+        // Cambiar a rojo cuando queden 10 segundos o menos
+        if (raceTimer.timeRemaining <= 10) {
+            raceTimeElement.style.color = '#ff4444';
+        }
     }
+
+    // Mostrar checkpoints completados
+    if (checkpointCountElement) {
+        checkpointCountElement.textContent =
+            `${checkpointManager.currentCheckpoint}/${level1.checkpoints.length}`;
+    }
+
+    // Comprobar si terminó la carrera
+    if (!raceTimer.timeUp && !checkpointManager.finished) {
+
+        updateCar(delta);
+
+        if (car) {
+            checkpointManager.update(car.position);
+        }
+    }
+
+    // Detener el cronómetro cuando se alcanza la meta
+    if (checkpointManager.finished) {
+        raceTimer.stop();
+    }
+
+    // Comprobar victoria o derrota
+    if (checkpointManager.finished) {
+
+        showResult(true);
+
+    } else if (raceTimer.timeUp) {
+
+        showResult(false);
+    }
+
+    if (speedElement) {
+        speedElement.textContent = Math.round(Math.abs(speed) * 3.6);
+    }
+
     updateCamera(delta);
     renderer.render(scene, camera);
 }

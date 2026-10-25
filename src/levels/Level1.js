@@ -12,6 +12,8 @@ export const level1 = {
         rotation: 0
     },
 
+    timeLimit: 60,
+
     // Radio provisional de detección
     checkpointRadius: 8,
 
