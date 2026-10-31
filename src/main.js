@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createTestTrack } from './levels/TestTrack.js';
+//import { createTestTrack } from './levels/TestTrack.js';
 import { level1 } from './levels/Level1.js';
 import { CheckpointManager } from './core/CheckpointManager.js';
 import { RaceTimer } from './core/RaceTimer.js';
@@ -42,6 +42,10 @@ const checkpointCountElement = document.getElementById('checkpoint-count');
 
 const speedElement = document.getElementById('speed-value');
 
+// Elementos del sistema de navegación
+const navigationDistance = document.getElementById('navigation-distance');
+const navigationTarget = document.getElementById('navigation-target');
+
 // Elementos de la pantalla de resultado
 const resultScreen = document.getElementById('result-screen');
 const resultTitle = document.getElementById('result-title');
@@ -68,9 +72,8 @@ const renderer = new THREE.WebGLRenderer({
 
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-// Suavizar los colores y las zonas iluminadas
+// Tonalidad cinematográfica suave
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
 
 renderer.setSize(
     window.innerWidth,  // Tamaño de la pantalla
@@ -325,6 +328,28 @@ function animate() {
     if (checkpointCountElement) {
         checkpointCountElement.textContent =
             `${checkpointManager.currentCheckpoint}/${level1.checkpoints.length}`;
+    }
+
+    // Calcular distancia al siguiente checkpoint o a la meta
+    if (car && navigationDistance && navigationTarget) {
+
+        const checkpointIndex = checkpointManager.currentCheckpoint;
+        const totalCheckpoints = level1.checkpoints.length;
+
+        const target = checkpointIndex < totalCheckpoints
+            ? level1.checkpoints[checkpointIndex]
+            : level1.finish;
+
+        const dx = target.x - car.position.x;
+        const dz = target.z - car.position.z;
+
+        const distance = Math.sqrt(dx * dx + dz * dz);
+
+        navigationDistance.textContent = `${Math.round(distance)} m`;
+
+        navigationTarget.textContent = checkpointIndex < totalCheckpoints
+            ? `CHECKPOINT ${checkpointIndex + 1}/${totalCheckpoints}`
+            : 'META';
     }
 
     // Comprobar si terminó la carrera

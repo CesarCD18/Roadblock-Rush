@@ -210,3 +210,42 @@ canvas {
 #result-screen.defeat #retry-button:hover {
     background: #c51d2a;
 }
+
+/* Navegación del vehículo */
+#navigation-hud {
+    position: fixed;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-shadow: 0 2px 6px black;
+    z-index: 100;
+    pointer-events: none;
+}
+
+#navigation-arrow {
+    font-size: 65px;
+    font-weight: bold;
+    color: #00c8ff;
+    text-shadow: 0 0 12px #008cff;
+    line-height: 1;
+    transform-origin: center;
+}
+
+#navigation-distance {
+    margin-top: 5px;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+#navigation-target {
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #00c8ff;
+    letter-spacing: 1px;
+}
