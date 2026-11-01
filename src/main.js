@@ -46,6 +46,8 @@ const speedElement = document.getElementById('speed-value');
 const navigationDistance = document.getElementById('navigation-distance');
 const navigationTarget = document.getElementById('navigation-target');
 
+const navigationArrow = document.getElementById('navigation-arrow');
+
 // Elementos de la pantalla de resultado
 const resultScreen = document.getElementById('result-screen');
 const resultTitle = document.getElementById('result-title');
@@ -344,6 +346,24 @@ function animate() {
         const dz = target.z - car.position.z;
 
         const distance = Math.sqrt(dx * dx + dz * dz);
+
+        // Calcular la dirección del checkpoint respecto al BMW
+        const targetAngle = Math.atan2(-dx, -dz);
+
+        // Diferencia entre la orientación del BMW y el objetivo
+        let angleDifference = car.rotation.y - targetAngle;
+
+        // Normalizar el ángulo entre -PI y PI
+        angleDifference = Math.atan2(
+            Math.sin(angleDifference),
+            Math.cos(angleDifference)
+        );
+
+        // Girar la flecha hacia el objetivo
+        if (navigationArrow) {
+            navigationArrow.style.transform =
+                `rotate(${angleDifference}rad)`;
+        }
 
         navigationDistance.textContent = `${Math.round(distance)} m`;
 
