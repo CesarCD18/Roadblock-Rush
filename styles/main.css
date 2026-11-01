@@ -254,13 +254,74 @@ canvas {
 }
 
 /* Flecha de dirección */
+/* Contenedor de la flecha */
 #navigation-arrow {
-    font-size: 65px;
-    font-weight: 900;
-    color: #00c8ff;
+    width: 80px;
+    height: 80px;
 
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     transform-origin: center;
+}
+
+/* Flecha recta */
+.arrow-shape {
+    position: relative;
+    display: block;
+
+    width: 16px;
+    height: 56px;
+
+    background: #00e5ff;
+    border-radius: 8px;
+}
+
+/* Punta de la flecha */
+.arrow-shape::before {
+    content: "";
+    position: absolute;
+
+    width: 25px;
+    height: 25px;
+
+    border-top: 14px solid #00e5ff;
+    border-left: 14px solid #00e5ff;
+
+    transform: rotate(45deg);
+    top: 0;
+    left: -11px;
+}
+
+/* Flechas de giro */
+#navigation-arrow.turn-left .arrow-shape,
+#navigation-arrow.turn-right .arrow-shape {
+    width: 52px;
+    height: 16px;
+    border-radius: 10px;
+}
+
+/* Giro a la izquierda */
+#navigation-arrow.turn-left .arrow-shape {
+    transform: translate(8px, 14px);
+}
+
+#navigation-arrow.turn-left .arrow-shape::before {
+    transform: rotate(-45deg);
+    top: -11px;
+    left: -6px;
+}
+
+/* Giro a la derecha */
+#navigation-arrow.turn-right .arrow-shape {
+    transform: translate(-8px, 14px);
+}
+
+#navigation-arrow.turn-right .arrow-shape::before {
+    transform: rotate(135deg);
+    top: -11px;
+    left: 28px;
 }
 
 #navigation-distance {

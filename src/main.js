@@ -411,8 +411,14 @@ function animate() {
             }
         }
 
-        // Actualizar la flecha una sola vez
-        navigationArrow.textContent = arrowSymbol;
+        // Cambiar el diseño de la flecha según la dirección
+        navigationArrow.classList.remove('turn-left', 'turn-right');
+
+        if (arrowSymbol === '↰') {
+            navigationArrow.classList.add('turn-left');
+        } else if (arrowSymbol === '↱') {
+            navigationArrow.classList.add('turn-right');
+        }
 
         if (arrowSymbol === '↑') {
 
