@@ -310,6 +310,22 @@ retryButton.addEventListener('click', () => {
     window.location.reload();
 });
 
+// Calcular la distancia de anticipación según la velocidad
+function getWarningDistance() {
+
+    const speedKmH = Math.abs(speed) * 3.6;
+
+    if (speedKmH > 60) {
+        return 65;
+    }
+
+    if (speedKmH > 30) {
+        return 40;
+    }
+
+    return 20;
+}
+
 // Bucle principal de animación
 function animate() {
     requestAnimationFrame(animate);
@@ -332,41 +348,98 @@ function animate() {
             `${checkpointManager.currentCheckpoint}/${level1.checkpoints.length}`;
     }
 
-    // Calcular distancia al siguiente checkpoint o a la meta
-    if (car && navigationDistance && navigationTarget) {
+    // Navegación y anticipación de curvas
+    if (car && navigationArrow && navigationDistance && navigationTarget) {
 
         const checkpointIndex = checkpointManager.currentCheckpoint;
         const totalCheckpoints = level1.checkpoints.length;
 
+        // Objetivo actual de la carrera
         const target = checkpointIndex < totalCheckpoints
             ? level1.checkpoints[checkpointIndex]
             : level1.finish;
 
+        // Distancia al objetivo
         const dx = target.x - car.position.x;
         const dz = target.z - car.position.z;
 
-        const distance = Math.sqrt(dx * dx + dz * dz);
+        const distance = Math.hypot(dx, dz);
 
-        // Calcular la dirección del checkpoint respecto al BMW
-        const targetAngle = Math.atan2(-dx, -dz);
+        // Punto de giro correspondiente al checkpoint actual
+        const turnPoint = level1.turnPoints[checkpointIndex];
 
-        // Diferencia entre la orientación del BMW y el objetivo
-        let angleDifference = car.rotation.y - targetAngle;
+        // Valores predeterminados
+        let arrowSymbol = '↑';
+        let displayedDistance = distance;
 
-        // Normalizar el ángulo entre -PI y PI
-        angleDifference = Math.atan2(
-            Math.sin(angleDifference),
-            Math.cos(angleDifference)
-        );
+        if (turnPoint && turnPoint.direction !== 'straight') {
 
-        // Girar la flecha hacia el objetivo
-        if (navigationArrow) {
-            navigationArrow.style.transform =
-                `rotate(${angleDifference}rad)`;
+            const turnDx = turnPoint.x - car.position.x;
+            const turnDz = turnPoint.z - car.position.z;
+
+            const turnDistance = Math.hypot(turnDx, turnDz);
+
+            const warningDistance = getWarningDistance();
+
+            // Dirección en la que debe salir el BMW después del giro
+            const nextTarget = checkpointIndex + 1 < totalCheckpoints
+                ? level1.checkpoints[checkpointIndex + 1]
+                : level1.finish;
+
+            const nextDx = nextTarget.x - turnPoint.x;
+            const nextDz = nextTarget.z - turnPoint.z;
+
+            const nextAngle = Math.atan2(nextDx, -nextDz);
+
+            // Diferencia entre la orientación del BMW y el siguiente tramo
+            const headingDifference = Math.atan2(
+                Math.sin(car.rotation.y - nextAngle),
+                Math.cos(car.rotation.y - nextAngle)
+            );
+
+            // Consideramos completado el giro cuando el BMW está orientado aproximadamente hacia el siguiente tramo
+            const turnCompleted = Math.abs(headingDifference) < 0.35;
+
+            // Mostrar la curva únicamente si está cerca y el BMW todavía no ha completado el giro
+            if (turnDistance <= warningDistance && !turnCompleted) {
+
+                arrowSymbol = turnPoint.direction === 'left'
+                    ? '↰'
+                    : '↱';
+
+                displayedDistance = turnDistance;
+            }
         }
 
-        navigationDistance.textContent = `${Math.round(distance)} m`;
+        // Actualizar la flecha una sola vez
+        navigationArrow.textContent = arrowSymbol;
 
+        if (arrowSymbol === '↑') {
+
+            // Dirección real del objetivo respecto al BMW
+            const targetAngle = Math.atan2(-dx, -dz);
+
+            let angleDifference = car.rotation.y - targetAngle;
+
+            angleDifference = Math.atan2(
+                Math.sin(angleDifference),
+                Math.cos(angleDifference)
+            );
+
+            navigationArrow.style.transform =
+                `rotate(${angleDifference}rad)`;
+
+        } else {
+
+            // Mantener la flecha de giro sin rotación adicional
+            navigationArrow.style.transform = 'rotate(0deg)';
+        }
+
+        // Actualizar distancia
+        navigationDistance.textContent =
+            `${Math.round(displayedDistance)} m`;
+
+        // Actualizar checkpoint o meta
         navigationTarget.textContent = checkpointIndex < totalCheckpoints
             ? `CHECKPOINT ${checkpointIndex + 1}/${totalCheckpoints}`
             : 'META';

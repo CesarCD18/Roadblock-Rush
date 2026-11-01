@@ -27,6 +27,16 @@ export const level1 = {
         { x: 92.81, y: 0, z: -171.01 }
     ],
 
+    // Puntos de referencia para anticipar las curvas
+    turnPoints: [
+        { x: 31.19, z: 58.63, direction: 'left' },
+        { x: -69.81, z: 59.94, direction: 'right' },
+        { x: -70.83, z: -11.35, direction: 'right' },
+        { x: 140.55, z: -10.44, direction: 'left' },
+        { x: 141.07, z: -171.23, direction: 'left' },
+        { x: 90.18, z: -171.84, direction: 'left' }
+    ],
+
     // Meta
     finish: {
         x: 90.03,
