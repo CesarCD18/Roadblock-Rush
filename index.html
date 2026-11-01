@@ -16,25 +16,42 @@
 </head>
 <body>
 
-    <div id="race-hud">
-        <div>TIEMPO RESTANTE</div>
-        <div id="race-time">01:00</div>
+  <div id="race-hud">
+      <div class="hud-content">
+          <img src="./assets/icons/time.png"
+              class="hud-icon"
+              alt="Cronómetro">
 
-        <div id="checkpoint-progress">
-            CHECKPOINTS: <span id="checkpoint-count">0/6</span>
-        </div>
+          <div>
+              <div class="hud-title">TIEMPO RESTANTE</div>
+              <div id="race-time">01:00</div>
+          </div>
+      </div>
+  </div>
 
-        <div id="speed-hud">
-            <span id="speed-value">0</span>
-            <span id="speed-unit">km/h</span>
-        </div>
+  <div id="checkpoint-progress">
+      <div class="hud-content">
+          <img src="./assets/icons/check.png"
+              class="hud-icon"
+              alt="Bandera de carreras">
 
-        <div id="navigation-hud">
-          <div id="navigation-arrow">↑</div>
-          <div id="navigation-distance">--- m</div>
-        <div id="navigation-target">CHECKPOINT 1/6</div>
-</div>
-    </div>
+          <div>
+              <div class="hud-title">CHECKPOINTS</div>
+              <div id="checkpoint-count">0/6</div>
+          </div>
+      </div>
+  </div>
+
+  <div id="speed-hud">
+      <span id="speed-value">0</span>
+      <span id="speed-unit">km/h</span>
+  </div>
+
+  <div id="navigation-hud">
+      <div id="navigation-arrow">↑</div>
+      <div id="navigation-distance">--- m</div>
+      <div id="navigation-target">CHECKPOINT 1/6</div>
+  </div>
 
     <div id="result-screen" class="hidden">
         <div id="result-panel">
