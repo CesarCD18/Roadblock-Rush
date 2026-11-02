@@ -58,6 +58,7 @@ const retryButton = document.getElementById('retry-button');
 // Control para mostrar el resultado una sola vez
 let resultShown = false;
 
+//Pista de prueba
 //createTestTrack(scene);
 
 const camera = new THREE.PerspectiveCamera(
