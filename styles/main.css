@@ -370,3 +370,23 @@ canvas {
 #checkpoint-progress .hud-icon {
     filter: brightness(0) invert(1);
 }
+
+/* Advertencia de checkpoint omitido */
+#navigation-arrow.return-warning .arrow-shape {
+    background-color: #ff3030;
+}
+
+#navigation-arrow.return-warning .arrow-shape::before {
+    border-top-color: #ff3030;
+    border-left-color: #ff3030;
+}
+
+/* Flechas de giro en estado de advertencia */
+#navigation-arrow.return-warning.turn-left .arrow-shape,
+#navigation-arrow.return-warning.turn-right .arrow-shape {
+    border-color: #ff3030;
+}
+
+#navigation-arrow.return-warning + #navigation-distance {
+    color: #ff3030;
+}
