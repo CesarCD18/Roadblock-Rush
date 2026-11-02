@@ -411,6 +411,13 @@ function animate() {
             }
         }
 
+        // Detectar si el BMW sobrepasó el checkpoint obligatorio
+        const checkpointMissed =
+            checkpointManager.updateNavigationWarning(car.position);
+
+        // Activar o desactivar el color rojo
+        navigationArrow.classList.toggle('return-warning', checkpointMissed);
+
         // Cambiar el diseño de la flecha según la dirección
         navigationArrow.classList.remove('turn-left', 'turn-right');
 
@@ -420,7 +427,7 @@ function animate() {
             navigationArrow.classList.add('turn-right');
         }
 
-        if (arrowSymbol === '↑') {
+        if (arrowSymbol === '↑' || checkpointMissed) {
 
             // Dirección real del objetivo respecto al BMW
             const targetAngle = Math.atan2(-dx, -dz);
@@ -446,9 +453,11 @@ function animate() {
             `${Math.round(displayedDistance)} m`;
 
         // Actualizar checkpoint o meta
-        navigationTarget.textContent = checkpointIndex < totalCheckpoints
-            ? `CHECKPOINT ${checkpointIndex + 1}/${totalCheckpoints}`
-            : 'META';
+        navigationTarget.textContent = checkpointMissed
+            ? 'REGRESA AL CHECKPOINT'
+            : checkpointIndex < totalCheckpoints
+                ? `CHECKPOINT ${checkpointIndex + 1}/${totalCheckpoints}`
+                : 'META';
     }
 
     // Comprobar si terminó la carrera
