@@ -119,6 +119,37 @@ ground.rotation.x = -Math.PI / 2;
 // Creamos el cargador de modelos 3D.
 const loader = new GLTFLoader();
 
+// Modelo 3D de la meta
+let finishLine = null;
+
+loader.load(
+    './assets/models/city/meta.glb',
+    (gltf) => {
+        finishLine = gltf.scene;
+        finishLine.name = 'FinishLine';
+
+        // Ubicación de la meta del nivel 1
+        finishLine.position.set(
+            level1.finish.x,
+            level1.finish.y + 0.2,
+            level1.finish.z + -10
+        );
+
+        finishLine.rotation.set(0, 0, 0);
+
+        // Oculta hasta completar todos los checkpoints
+        finishLine.visible = false;
+
+        scene.add(finishLine);
+
+        console.log('Meta 3D cargada correctamente:', finishLine);
+    },
+    undefined,
+    (error) => {
+        console.error('Error al cargar la meta:', error);
+    }
+);
+
 // Variable donde guardaremos el modelo del BMW.
 let car;
 
@@ -154,12 +185,12 @@ function updateCar(delta) {
     // Si el BMW todavía no ha cargado, no hacemos nada
     if (!car) return;
 
-    if (keys['w']) {speed += acceleration * delta;}
+    if (keys['w'] || keys['arrowup']) {speed += acceleration * delta;}
 
-    if (keys['s']) {speed -= braking * delta;}
+    if (keys['s'] || keys['arrowdown']) {speed -= braking * delta;}
 
     // El coche pierde velocidad cuando no aceleramos ni frenamos
-    if (!keys['w'] && !keys['s']) {
+    if (!keys['w'] && !keys['arrowup'] && !keys['s'] && !keys['arrowdown']) {
 
         if (speed > 0) {
             speed = Math.max(0, speed - friction * delta);
@@ -181,11 +212,11 @@ function updateCar(delta) {
         // Al retroceder, el sentido de giro se invierte
         const direction = Math.sign(speed);
 
-        if (keys['a']) {
+        if (keys['a'] || keys['arrowleft']) {
             car.rotation.y += turnSpeed * delta * direction;
         }
 
-        if (keys['d']) {
+        if (keys['d'] || keys['arrowright']) {
             car.rotation.y -= turnSpeed * delta * direction;
         }
     }
@@ -463,10 +494,18 @@ function animate() {
     // Comprobar si terminó la carrera
     if (!raceTimer.timeUp && !checkpointManager.finished) {
 
+        //Hacer funcionar el cronometro
         updateCar(delta);
 
         if (car) {
             checkpointManager.update(car.position);
+
+            if (
+                finishLine &&
+                checkpointManager.currentCheckpoint === level1.checkpoints.length
+            ) {
+                finishLine.visible = true;
+            }
         }
     }
 
