@@ -6,6 +6,7 @@ import { CheckpointManager } from './core/CheckpointManager.js';
 import { RaceTimer } from './core/RaceTimer.js';
 
 import { createCityTrack } from './levels/CityTrack.js';
+import { CheckpointMarker } from './core/CheckpointMarker.js';
 
 
 const scene = new THREE.Scene();
@@ -32,6 +33,25 @@ createCityTrack(scene);
 
 // Llamamos al checkpoint
 const checkpointManager = new CheckpointManager(level1);
+
+const marker = new CheckpointMarker(scene);
+let lastMarkerIndex = -1;
+
+function updateMarker() {
+
+    const index = checkpointManager.currentCheckpoint;
+
+    
+    if (index === lastMarkerIndex) return;
+    lastMarkerIndex = index;
+
+    if (index < level1.checkpoints.length) {
+        marker.setTarget(level1.checkpoints[index], false);   
+    } else {
+        marker.setTarget(level1.finish, true);                
+    }
+}
+
 
 // Llamamos al cronometro N1
 const raceTimer = new RaceTimer(level1.timeLimit);
@@ -500,6 +520,7 @@ function animate() {
 
         if (car) {
             checkpointManager.update(car.position);
+            updateMarker();
 
             if (
                 finishLine &&
@@ -528,6 +549,13 @@ function animate() {
     if (speedElement) {
         speedElement.textContent = Math.round(Math.abs(speed) * 3.6);
     }
+
+    // Ocultar el marcador al terminar la carrera
+    if (checkpointManager.finished || raceTimer.timeUp) {
+    marker.hide();
+    }
+
+    marker.update(clock.elapsedTime);   
 
     updateCamera(delta);
     renderer.render(scene, camera);
