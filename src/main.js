@@ -372,7 +372,7 @@ function showResult(victory) {
     if (victory) {
 
         resultTitle.textContent = 'VICTORY';
-        resultMessage.textContent = '¡Nivel ${levelNumber} completado!';
+        resultMessage.textContent = `¡Nivel ${levelNumber} completado!`;
 
         resultTime.textContent =
             `Tiempo restante: ${raceTimer.getFormattedTime()}`;
