@@ -8,6 +8,15 @@ import { RaceTimer } from './core/RaceTimer.js';
 import { createCityTrack } from './levels/CityTrack.js';
 import { CheckpointMarker } from './core/CheckpointMarker.js';
 
+import { level2 } from './levels/Level2.js';
+import { createDesertTrack } from './levels/DesertTrack.js';
+
+const levelNumber =
+    new URLSearchParams(window.location.search).get('level') === '2'
+        ? 2
+        : 1;
+
+const currentLevel = levelNumber === 2 ? level2 : level1;
 
 const scene = new THREE.Scene();
 
@@ -29,10 +38,12 @@ skyLoader.load(
 );
 
 // Llamamos a la pista
-createCityTrack(scene);
+const trackReady = levelNumber === 2
+    ? createDesertTrack(scene, currentLevel)
+    : Promise.resolve(createCityTrack(scene));
 
 // Llamamos al checkpoint
-const checkpointManager = new CheckpointManager(level1);
+const checkpointManager = new CheckpointManager(currentLevel);
 
 const marker = new CheckpointMarker(scene);
 let lastMarkerIndex = -1;
@@ -45,16 +56,16 @@ function updateMarker() {
     if (index === lastMarkerIndex) return;
     lastMarkerIndex = index;
 
-    if (index < level1.checkpoints.length) {
-        marker.setTarget(level1.checkpoints[index], false);   
+    if (index < currentLevel.checkpoints.length) {
+        marker.setTarget(currentLevel.checkpoints[index], false);   
     } else {
-        marker.setTarget(level1.finish, true);                
+        marker.setTarget(currentLevel.finish, true);                
     }
 }
 
 
 // Llamamos al cronometro N1
-const raceTimer = new RaceTimer(level1.timeLimit);
+const raceTimer = new RaceTimer(currentLevel.timeLimit);
 
 const raceTimeElement = document.getElementById('race-time');
 
@@ -74,6 +85,15 @@ const resultTitle = document.getElementById('result-title');
 const resultMessage = document.getElementById('result-message');
 const resultTime = document.getElementById('result-time');
 const retryButton = document.getElementById('retry-button');
+const nextLevelButton = document.getElementById('next-level-button');
+
+nextLevelButton.addEventListener('click', () => {
+    if (!checkpointManager.finished || levelNumber !== 1) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('level', '2');
+    window.location.href = url.href;
+});
 
 // Control para mostrar el resultado una sola vez
 let resultShown = false;
@@ -151,9 +171,9 @@ loader.load(
 
         // Ubicación de la meta del nivel 1
         finishLine.position.set(
-            level1.finish.x,
-            level1.finish.y + 0.2,
-            level1.finish.z + -10
+            currentLevel.finish.x,
+            currentLevel.finish.y + 0.2,
+            currentLevel.finish.z + -10
         );
 
         finishLine.rotation.set(0, 0, 0);
@@ -302,15 +322,25 @@ loader.load(
     (gltf) => {
         car = gltf.scene;
         car.name = 'BMW M4 CSL';
-        car.position.set(32.12, 0, 146.10);
 
-        car.rotation.y = 0;
+        // Posición y orientación inicial del nivel seleccionado
+        const start = currentLevel.start;
+
+        car.position.set(start.x, start.y, start.z);
+        car.rotation.y = start.rotation;
 
         car.scale.setScalar(1);
 
         scene.add(car);
 
-        raceTimer.start();
+        trackReady
+            .then(() => raceTimer.start())
+            .catch(() => {
+                resultTitle.textContent = 'ERROR DE CARGA';
+                resultMessage.textContent = 'No se pudo cargar el escenario.';
+                resultTime.textContent = '';
+                resultScreen.classList.remove('hidden');
+            });
 
         camera.lookAt(car.position);
         console.log('BMW cargado correctamente:', car);
@@ -328,6 +358,8 @@ function showResult(victory) {
 
     resultShown = true;
 
+    nextLevelButton.hidden = !(victory && levelNumber === 1);
+
     // Detener el cronómetro
     raceTimer.stop();
 
@@ -340,7 +372,7 @@ function showResult(victory) {
     if (victory) {
 
         resultTitle.textContent = 'VICTORY';
-        resultMessage.textContent = '¡Nivel 1 completado!';
+        resultMessage.textContent = `¡Nivel ${levelNumber} completado!`;
 
         resultTime.textContent =
             `Tiempo restante: ${raceTimer.getFormattedTime()}`;
@@ -397,19 +429,19 @@ function animate() {
     // Mostrar checkpoints completados
     if (checkpointCountElement) {
         checkpointCountElement.textContent =
-            `${checkpointManager.currentCheckpoint}/${level1.checkpoints.length}`;
+            `${checkpointManager.currentCheckpoint}/${currentLevel.checkpoints.length}`;
     }
 
     // Navegación y anticipación de curvas
     if (car && navigationArrow && navigationDistance && navigationTarget) {
 
         const checkpointIndex = checkpointManager.currentCheckpoint;
-        const totalCheckpoints = level1.checkpoints.length;
+        const totalCheckpoints = currentLevel.checkpoints.length;
 
         // Objetivo actual de la carrera
         const target = checkpointIndex < totalCheckpoints
-            ? level1.checkpoints[checkpointIndex]
-            : level1.finish;
+            ? currentLevel.checkpoints[checkpointIndex]
+            : currentLevel.finish;
 
         // Distancia al objetivo
         const dx = target.x - car.position.x;
@@ -418,7 +450,7 @@ function animate() {
         const distance = Math.hypot(dx, dz);
 
         // Punto de giro correspondiente al checkpoint actual
-        const turnPoint = level1.turnPoints[checkpointIndex];
+        const turnPoint = currentLevel.turnPoints[checkpointIndex];
 
         // Valores predeterminados
         let arrowSymbol = '↑';
@@ -435,8 +467,8 @@ function animate() {
 
             // Dirección en la que debe salir el BMW después del giro
             const nextTarget = checkpointIndex + 1 < totalCheckpoints
-                ? level1.checkpoints[checkpointIndex + 1]
-                : level1.finish;
+                ? currentLevel.checkpoints[checkpointIndex + 1]
+                : currentLevel.finish;
 
             const nextDx = nextTarget.x - turnPoint.x;
             const nextDz = nextTarget.z - turnPoint.z;
@@ -524,7 +556,7 @@ function animate() {
 
             if (
                 finishLine &&
-                checkpointManager.currentCheckpoint === level1.checkpoints.length
+                checkpointManager.currentCheckpoint === currentLevel.checkpoints.length
             ) {
                 finishLine.visible = true;
             }
