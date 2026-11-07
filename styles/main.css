@@ -173,7 +173,8 @@ canvas {
 }
 
 /* Botón futurista */
-#retry-button {
+#retry-button,
+#next-level-button {
     padding: 13px 35px;
     border: 2px solid #55dfff;
 
@@ -198,7 +199,8 @@ canvas {
     text-shadow: 0 0 8px #00bfff;
 }
 
-#retry-button:hover {
+#retry-button:hover,
+#next-level-button:hover {
     background: #087bb8;
 }
 
