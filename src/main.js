@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { CollisionWorld } from './physics/CollisionWorld.js';
+import { saveResult, formatTime } from './core/Progress.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 //import { createTestTrack } from './levels/TestTrack.js';
 import { level1 } from './levels/Level1.js';
@@ -16,6 +18,8 @@ const levelNumber =
         ? 2
         : 1;
 
+const collisionWorld = new CollisionWorld();
+let raceReady = false;
 const currentLevel = levelNumber === 2 ? level2 : level1;
 
 const scene = new THREE.Scene();
@@ -40,7 +44,12 @@ skyLoader.load(
 // Llamamos a la pista
 const trackReady = levelNumber === 2
     ? createDesertTrack(scene, currentLevel)
-    : Promise.resolve(createCityTrack(scene));
+    : createCityTrack(scene);
+
+const obstaclesReady = collisionWorld.load(scene, currentLevel, levelNumber);
+trackReady.then(world => collisionWorld.setWorld(world, currentLevel, levelNumber)).catch(() => {});
+// Evita rechazos sin gestionar mientras termina de cargar el BMW.
+obstaclesReady.catch(() => {});
 
 // Llamamos al checkpoint
 const checkpointManager = new CheckpointManager(currentLevel);
@@ -201,6 +210,7 @@ window.addEventListener('keydown', (event) => {
     keys[event.key.toLowerCase()] = true;
 });
 
+window.addEventListener('blur', () => { for (const key in keys) keys[key] = false; });
 window.addEventListener('keyup', (event) => {
     keys[event.key.toLowerCase()] = false;
 });
@@ -225,6 +235,10 @@ function updateCar(delta) {
 
     // Si el BMW todavía no ha cargado, no hacemos nada
     if (!car) return;
+
+    collisionWorld.update(delta, car);
+    const previousPosition = car.position.clone();
+    const previousRotation = car.rotation.y;
 
     if (keys['w'] || keys['arrowup']) {speed += acceleration * delta;}
 
@@ -288,6 +302,12 @@ function updateCar(delta) {
         forward,
         speed * delta
     );
+    if (collisionWorld.collides(car, previousPosition)) {
+        car.position.copy(previousPosition);
+        car.rotation.y = previousRotation;
+        if (collisionWorld.hit(car)) speed *= 0.25;
+        else speed *= Math.exp(-8 * delta);
+    }
 }
 
 function updateCamera(delta) {
@@ -333,9 +353,11 @@ loader.load(
 
         scene.add(car);
 
-        trackReady
-            .then(() => raceTimer.start())
+        Promise.all([trackReady, obstaclesReady])
+            .then(() => { raceReady = true; raceTimer.start(); document.getElementById('loading').hidden = true; })
             .catch(() => {
+                document.getElementById('loading').hidden = true;
+                resultShown = true;
                 resultTitle.textContent = 'ERROR DE CARGA';
                 resultMessage.textContent = 'No se pudo cargar el escenario.';
                 resultTime.textContent = '';
@@ -348,6 +370,7 @@ loader.load(
     undefined,
     (error) => {
         console.error('Error al cargar el BMW:', error);
+        document.getElementById('loading').textContent = 'No se pudo cargar el BMW. Recarga la página para reintentar.';
     }
 );
 
@@ -365,17 +388,24 @@ function showResult(victory) {
 
     // Detener el vehículo
     speed = 0;
+    if (car) car.visible = true;
+    document.getElementById('impact-message').hidden = true;
 
     // Cambiar entre diseño azul y rojo
     resultScreen.classList.toggle('defeat', !victory);
 
     if (victory) {
 
-        resultTitle.textContent = 'VICTORY';
+        resultTitle.textContent = levelNumber === 2 ? '¡DESAFÍO COMPLETADO!' : '¡VICTORIA!';
         resultMessage.textContent = `¡Nivel ${levelNumber} completado!`;
 
-        resultTime.textContent =
-            `Tiempo restante: ${raceTimer.getFormattedTime()}`;
+        const elapsed = currentLevel.timeLimit - raceTimer.timeRemaining;
+        const result = saveResult(levelNumber, elapsed, currentLevel.timeLimit);
+        resultTime.textContent = `Tu tiempo: ${formatTime(elapsed)} · Récord: ${formatTime(result.best)}`;
+        document.getElementById('result-medal').textContent = `${result.medal.toUpperCase()}${result.isBest ? ' · NUEVO RÉCORD' : ''}`;
+        if (levelNumber === 2) {
+            document.getElementById('final-summary').textContent = result.summary;
+        }
 
     } else {
 
@@ -545,7 +575,7 @@ function animate() {
     }
 
     // Comprobar si terminó la carrera
-    if (!raceTimer.timeUp && !checkpointManager.finished) {
+    if (raceReady && !resultShown && !raceTimer.timeUp && !checkpointManager.finished) {
 
         //Hacer funcionar el cronometro
         updateCar(delta);

@@ -15,6 +15,9 @@
   </script>
 </head>
 <body>
+<div id="loading" role="status">Cargando circuito…</div>
+<a class="back-menu" href="index.html">← MENÚ</a>
+<div id="impact-message" role="status" hidden>IMPACTO · VELOCIDAD REDUCIDA</div>
 
   <div id="race-hud">
       <div class="hud-content">
@@ -59,7 +62,7 @@
         <div id="result-panel">
             <h1 id="result-title">¡VICTORIA!</h1>
             <p id="result-message">Nivel 1 completado</p>
-            <p id="result-time">Tiempo restante: 00:00</p>
+            <p id="result-medal"></p><p id="final-summary"></p><p id="result-time">Tiempo restante: 00:00</p>
 
             <button id="next-level-button" hidden>
                 SIGUIENTE NIVEL
@@ -68,9 +71,10 @@
             <button id="retry-button">
                 REINTENTAR
             </button>
+            <a class="result-menu" href="index.html">VOLVER AL MENÚ</a>
         </div>
     </div>
 
-  <script type="module" src="src/main.js"></script>
+  <script type="module" src="src/ui/Router.js"></script>
 </body>
 </html>
