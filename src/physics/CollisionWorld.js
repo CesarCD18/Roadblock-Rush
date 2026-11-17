@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Arbusto } from './Arbusto.js'
 
 // Obstáculos pequeños: colisión sólida, pérdida de velocidad y parpadeo del BMW.
 export class CollisionWorld {
-    constructor() { this.boxes = []; this.cooldown = 0; this.flash = 0; this.ray = new THREE.Raycaster(); }
+    constructor() { this.boxes = []; this.moving = []; this.cooldown = 0; this.flash = 0; this.ray = new THREE.Raycaster(); }
     setWorld(world, level, number) {
         this.world = world; this.level = level; this.number = number;
         this.cityMeshes = [];
@@ -45,9 +46,37 @@ export class CollisionWorld {
             group.updateMatrixWorld(true);
             this.boxes.push(new THREE.Box3().setFromObject(group));
         }
+        await this.loadArbustos(scene, level, loader);
+    }
+    // Matorrales rodantes 
+    async loadArbustos(scene, level, loader) {
+        if (!level.Arbusto || !level.Arbusto.length) return;
+        const base = (await loader.loadAsync('./assets/models/obstacles/bola_ramas.glb')).scene;
+        for (const config of level.Arbusto) {
+            const arbusto = new Arbusto(config);
+            const model = base.clone(true);
+
+          
+            model.updateMatrixWorld(true);
+            const box = new THREE.Box3().setFromObject(model);
+            const size = box.getSize(new THREE.Vector3());
+            model.scale.multiplyScalar(arbusto.radius * 2 / Math.max(size.x, size.y, size.z));
+            model.updateMatrixWorld(true); box.setFromObject(model);
+            model.position.sub(box.getCenter(new THREE.Vector3()));
+            const pivot = new THREE.Group(); pivot.add(model);   // gira al rodar
+            const group = new THREE.Group(); group.add(pivot);   // se desplaza por la pista
+            scene.add(group);
+            arbusto.attach(group, pivot);
+            this.moving.push(arbusto);
+        }
+    }
+
+    touchingMoving(p, back) {
+        return this.moving.find(t => t.touches(p.x, p.z, 0.85) || t.touches(p.x + back.x * 0.5, p.z + back.z * 0.5, 0.85));
     }
     collides(car, previous) {
         // Tres círculos siguen la orientación del coche; no dependen del tamaño del GLB.
+        const back = previous.clone().sub(car.position);
         for (const offset of [-1.25,0,1.25]) {
             const p = new THREE.Vector3(0,0,offset).applyQuaternion(car.quaternion).add(car.position);
             if (this.boxes.some(b => {
@@ -55,6 +84,8 @@ export class CollisionWorld {
                 const z = THREE.MathUtils.clamp(p.z,b.min.z,b.max.z);
                 return Math.hypot(p.x-x,p.z-z) < 0.85;
             })) return true;
+            const rolling = this.touchingMoving(p, back);
+            if (rolling) { rolling.bounce(); return true; }   
             if (this.number === 2 && !this.insideDesert(p)) return true;
         }
         if (this.number === 1 && this.world) {
@@ -89,6 +120,7 @@ export class CollisionWorld {
         return true;
     }
     update(delta,car) {
+        for (const t of this.moving) t.update(delta);
         this.cooldown=Math.max(0,this.cooldown-delta);
         this.flash=Math.max(0,this.flash-delta);
         car.visible=this.flash===0 || Math.floor(this.flash*12)%2===0;

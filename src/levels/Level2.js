@@ -56,6 +56,27 @@ export const level2 = {
     // Meta (arco final)
     finish: { x: 48.45, y: 0, z: 715.0 },
 
+    // Matorrales rodantes (bolas de ramas secas): obstaculos moviles.
+    Arbusto: [
+        { from: { x: -2.80, z: 186.40 }, to: { x: -2.80, z: 208.40 }, speed: 7.0, diameter: 1.6, phase: 0.85 },
+        { from: { x: -4.10, z: 229.20 }, to: { x: 4.10, z: 229.20 }, speed: 5.0, diameter: 1.8, phase: 0.45 },
+        { from: { x: 50.73, z: 260.90 }, to: { x: 50.73, z: 269.10 }, speed: 6.0, diameter: 1.8, phase: 0.62 },
+        { from: { x: 45.66, z: 330.80 }, to: { x: 45.66, z: 339.20 }, speed: 5.5, diameter: 1.6, phase: 0.12 },
+        { from: { x: 32.82, z: 332.20 }, to: { x: 10.82, z: 332.20 }, speed: 8.0, diameter: 2.0, phase: 0.16 },
+        { from: { x: -29.38, z: 331.00 }, to: { x: -29.38, z: 339.00 }, speed: 6.5, diameter: 2.0, phase: 0.27 },
+        { from: { x: -65.80, z: 381.91 }, to: { x: -74.20, z: 381.91 }, speed: 4.5, diameter: 1.6, phase: 0.84 },
+        { from: { x: -24.57, z: 419.10 }, to: { x: -24.57, z: 410.90 }, speed: 5.0, diameter: 1.8, phase: 0.33 },
+        { from: { x: 17.63, z: 417.80 }, to: { x: 39.63, z: 417.80 }, speed: 9.0, diameter: 1.8, phase: 0.1 },
+        { from: { x: 31.41, z: 477.80 }, to: { x: 9.41, z: 477.80 }, speed: 7.5, diameter: 1.8, phase: 0.54 },
+        { from: { x: -11.09, z: 479.00 }, to: { x: -11.09, z: 471.00 }, speed: 6.0, diameter: 2.0, phase: 0.56 },
+        { from: { x: -54.20, z: 525.81 }, to: { x: -45.80, z: 525.81 }, speed: 5.5, diameter: 1.6, phase: 0.38 },
+        { from: { x: -3.46, z: 560.80 }, to: { x: -3.46, z: 569.20 }, speed: 6.5, diameter: 1.6, phase: 0.3 },
+        { from: { x: 45.54, z: 562.20 }, to: { x: 67.54, z: 562.20 }, speed: 7.0, diameter: 1.6, phase: 0.49 },
+        { from: { x: 52.01, z: 639.00 }, to: { x: 52.01, z: 631.00 }, speed: 4.5, diameter: 2.0, phase: 0.23 },
+        { from: { x: -4.20, z: 681.72 }, to: { x: 4.20, z: 681.72 }, speed: 5.0, diameter: 1.6, phase: 0.14 },
+        { from: { x: 48.45, z: 710.80 }, to: { x: 48.45, z: 719.20 }, speed: 6.0, diameter: 1.6, phase: 0.63 }
+    ],
+
     // Limites de conduccion (los monticulos de arena actuan como paredes)
     bounds: {
         trackHalfWidth: 5.4,
