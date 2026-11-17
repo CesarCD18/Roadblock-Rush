@@ -125,7 +125,7 @@ const renderer = new THREE.WebGLRenderer({
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 // Tonalidad cinematográfica suave
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMapping = THREE.NoToneMapping;
 
 renderer.setSize(
     window.innerWidth,  // Tamaño de la pantalla
