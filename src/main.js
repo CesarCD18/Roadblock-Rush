@@ -42,12 +42,20 @@ skyLoader.load(
 );
 
 // Llamamos a la pista
-const trackReady = levelNumber === 2
-    ? createDesertTrack(scene, currentLevel)
-    : createCityTrack(scene);
+const trackReady = (
+    levelNumber === 2
+        ? createDesertTrack(scene, currentLevel)
+        : createCityTrack(scene, collisionWorld)
+).then((world) => {
+    collisionWorld.setWorld(world, currentLevel, levelNumber);
+    return world;
+});
 
-const obstaclesReady = collisionWorld.load(scene, currentLevel, levelNumber);
-trackReady.then(world => collisionWorld.setWorld(world, currentLevel, levelNumber)).catch(() => {});
+const obstaclesReady =
+    collisionWorld.load(scene, currentLevel, levelNumber);
+
+trackReady.catch(() => {});
+
 // Evita rechazos sin gestionar mientras termina de cargar el BMW.
 obstaclesReady.catch(() => {});
 
@@ -60,7 +68,6 @@ let lastMarkerIndex = -1;
 function updateMarker() {
 
     const index = checkpointManager.currentCheckpoint;
-
     
     if (index === lastMarkerIndex) return;
     lastMarkerIndex = index;
@@ -296,17 +303,38 @@ function updateCar(delta) {
     }
 
     const forward = new THREE.Vector3(0, 0, -1);
-
     forward.applyQuaternion(car.quaternion);
-    car.position.addScaledVector(
-        forward,
-        speed * delta
+
+    const distance = speed * delta;
+
+    const steps = Math.max(
+        1,
+        Math.ceil(Math.abs(distance) / 0.2)
     );
-    if (collisionWorld.collides(car, previousPosition)) {
+
+    const stepDistance = distance / steps;
+    let collided = false;
+
+    for (let i = 0; i < steps; i++) {
+        const stepStart = car.position.clone();
+
+        car.position.addScaledVector(forward, stepDistance);
+
+        if (collisionWorld.collides(car, stepStart)) {
+            collided = true;
+            break;
+        }
+    }
+
+    if (collided) {
         car.position.copy(previousPosition);
         car.rotation.y = previousRotation;
-        if (collisionWorld.hit(car)) speed *= 0.25;
-        else speed *= Math.exp(-8 * delta);
+
+        if (collisionWorld.hit(car)) {
+            speed *= 0.25;
+        } else {
+            speed *= Math.exp(-8 * delta);
+        }
     }
 }
 
@@ -355,7 +383,8 @@ loader.load(
 
         Promise.all([trackReady, obstaclesReady])
             .then(() => { raceReady = true; raceTimer.start(); document.getElementById('loading').hidden = true; })
-            .catch(() => {
+            .catch((error) => {
+                console.error('Error al preparar la carrera:', error);
                 document.getElementById('loading').hidden = true;
                 resultShown = true;
                 resultTitle.textContent = 'ERROR DE CARGA';
