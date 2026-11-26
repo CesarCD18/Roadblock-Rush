@@ -123,6 +123,82 @@ canvas {
     display: none;
 }
 
+#race-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    color: #f4f8fb;
+    text-align: center;
+    background: rgba(3, 9, 17, 0.78);
+    backdrop-filter: blur(5px);
+    pointer-events: none;
+}
+
+#race-intro[hidden] {
+    display: none;
+}
+
+#race-intro-panel {
+    width: min(760px, 90vw);
+    padding: clamp(26px, 5vw, 54px);
+    border: 1px solid rgba(0, 200, 255, 0.8);
+    background: linear-gradient(145deg, rgba(15, 35, 55, 0.96), rgba(3, 9, 17, 0.97));
+    box-shadow: 0 0 36px rgba(0, 190, 255, 0.24), inset 0 0 24px rgba(0, 190, 255, 0.08);
+}
+
+.race-intro-kicker {
+    margin: 0 0 14px;
+    color: #00c8ff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.28em;
+}
+
+#race-intro-title {
+    margin: 0 auto 12px;
+    max-width: 700px;
+    font-size: clamp(25px, 4.1vw, 48px);
+    line-height: 1.08;
+    font-weight: 900;
+}
+
+#race-countdown {
+    min-height: 1em;
+    color: #00c8ff;
+    font-size: clamp(86px, 17vw, 170px);
+    line-height: 1;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 24px rgba(0, 200, 255, 0.58);
+}
+
+#race-intro.go #race-countdown {
+    color: #edba71;
+    font-size: clamp(55px, 10vw, 100px);
+    text-shadow: 0 0 24px rgba(237, 186, 113, 0.55);
+}
+
+.race-intro-hint {
+    margin: 14px 0 0;
+    color: #cbd8e1;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.countdown-pop {
+    animation: countdown-pop 0.32s ease-out;
+}
+
+@keyframes countdown-pop {
+    from { transform: scale(0.72); opacity: 0.45; }
+    to { transform: scale(1); opacity: 1; }
+}
+
 /* Panel futurista */
 #result-panel {
     position: relative;

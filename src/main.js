@@ -20,6 +20,10 @@ const levelNumber =
 
 const collisionWorld = new CollisionWorld();
 let raceReady = false;
+let raceStarted = false;
+let raceCountdownValue = 3;
+let raceCountdownElapsed = 0;
+let startSignalRemaining = 0;
 const currentLevel = levelNumber === 2 ? level2 : level1;
 
 const scene = new THREE.Scene();
@@ -34,6 +38,7 @@ skyLoader.load(
         texture.colorSpace = THREE.SRGBColorSpace;
 
         scene.background = texture;
+        scene.environment = texture;
     },
     undefined,
     (error) => {
@@ -82,6 +87,8 @@ function updateMarker() {
 
 // Llamamos al cronometro N1
 const raceTimer = new RaceTimer(currentLevel.timeLimit);
+const raceIntro = document.getElementById('race-intro');
+const raceCountdownElement = document.getElementById('race-countdown');
 
 const raceTimeElement = document.getElementById('race-time');
 
@@ -131,8 +138,9 @@ const renderer = new THREE.WebGLRenderer({
 
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-// Tonalidad cinematográfica suave
-renderer.toneMapping = THREE.NoToneMapping;
+// Controla mejor las altas luces y conserva detalle en la carrocería.
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 
 renderer.setSize(
     window.innerWidth,  // Tamaño de la pantalla
@@ -143,20 +151,68 @@ document.body.appendChild(renderer.domElement);
 
 const ambientLight = new THREE.HemisphereLight(
     0xffffff,
-    0x444444,
-    2
+    0x59616b,
+    1.5
 );
 
 scene.add(ambientLight);
 
 const sunLight = new THREE.DirectionalLight(
     0xffffff,
-    3
+    2.5
 );
 
 sunLight.position.set(5, 12, 8);
 
 scene.add(sunLight);
+
+// Luz de relleno para que el auto conserve detalle en las zonas oscuras.
+const fillLight = new THREE.DirectionalLight(0xc9e4ff, 0.85);
+fillLight.position.set(-8, 6, -5);
+scene.add(fillLight);
+
+function beginRaceCountdown() {
+    raceReady = true;
+    raceStarted = false;
+    raceCountdownValue = 3;
+    raceCountdownElapsed = 0;
+    startSignalRemaining = 0;
+    raceTimer.reset();
+    raceCountdownElement.textContent = '3';
+    raceIntro.classList.remove('go');
+    raceIntro.hidden = false;
+    document.getElementById('loading').hidden = true;
+}
+
+function updateRaceCountdown(delta) {
+    if (!raceReady || raceStarted) return;
+
+    raceCountdownElapsed += delta;
+    if (raceCountdownElapsed < 1) return;
+
+    raceCountdownElapsed -= 1;
+
+    if (raceCountdownValue > 1) {
+        raceCountdownValue -= 1;
+        raceCountdownElement.textContent = String(raceCountdownValue);
+        raceCountdownElement.classList.remove('countdown-pop');
+        void raceCountdownElement.offsetWidth;
+        raceCountdownElement.classList.add('countdown-pop');
+        return;
+    }
+
+    raceStarted = true;
+    raceTimer.start();
+    raceCountdownElement.textContent = '¡EMPIEZA!';
+    raceIntro.classList.add('go');
+    raceCountdownElement.classList.remove('countdown-pop');
+    void raceCountdownElement.offsetWidth;
+    raceCountdownElement.classList.add('countdown-pop');
+    startSignalRemaining = 0.75;
+
+    // No conservar aceleración que el jugador haya mantenido durante la cuenta.
+    for (const key in keys) keys[key] = false;
+}
 
 // Creamos un suelo de prueba
 const geometry = new THREE.PlaneGeometry(150, 150);
@@ -378,11 +434,27 @@ loader.load(
         car.rotation.y = start.rotation;
 
         car.scale.setScalar(1);
+        car.traverse((object) => {
+            if (!object.isMesh) return;
+
+            const materials = Array.isArray(object.material)
+                ? object.material
+                : [object.material];
+
+            for (const material of materials) {
+                if (!/^car[_ .-]?paint/i.test(material.name || '')) continue;
+
+                material.metalness = 0.62;
+                material.roughness = 0.24;
+                material.envMapIntensity = 1.2;
+                material.needsUpdate = true;
+            }
+        });
 
         scene.add(car);
 
         Promise.all([trackReady, obstaclesReady])
-            .then(() => { raceReady = true; raceTimer.start(); document.getElementById('loading').hidden = true; })
+            .then(beginRaceCountdown)
             .catch((error) => {
                 console.error('Error al preparar la carrera:', error);
                 document.getElementById('loading').hidden = true;
@@ -474,7 +546,18 @@ function animate() {
     requestAnimationFrame(animate);
     const delta = Math.min(clock.getDelta(), 0.05);
 
-    raceTimer.update(delta);
+    updateRaceCountdown(delta);
+
+    if (raceStarted) raceTimer.update(delta);
+
+    if (startSignalRemaining > 0) {
+        startSignalRemaining = Math.max(0, startSignalRemaining - delta);
+        if (startSignalRemaining === 0) {
+            raceIntro.hidden = true;
+            raceIntro.classList.remove('go');
+            raceCountdownElement.classList.remove('countdown-pop');
+        }
+    }
 
     if (raceTimeElement) {
         raceTimeElement.textContent = raceTimer.getFormattedTime();
@@ -604,7 +687,7 @@ function animate() {
     }
 
     // Comprobar si terminó la carrera
-    if (raceReady && !resultShown && !raceTimer.timeUp && !checkpointManager.finished) {
+    if (raceStarted && !resultShown && !raceTimer.timeUp && !checkpointManager.finished) {
 
         //Hacer funcionar el cronometro
         updateCar(delta);
