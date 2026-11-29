@@ -164,6 +164,10 @@ export class CollisionWorld {
                 .fromBox3(localBounds)
                 .applyMatrix4(object.matrixWorld);
 
+            localBounds
+                .getCenter(collider.center)
+                .applyMatrix4(object.matrixWorld);
+
             this.cityObstacles.push({
                 name: object.name,
                 collider
