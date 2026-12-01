@@ -1,40 +1,30 @@
 # Roadblock Rush
 
-Roadblock Rush es un videojuego de conducción 3D desarrollado con JavaScript y Three.js, que permite al jugador conducir un BMW M4 por un circuito urbano.
+Videojuego de carreras 3D contrarreloj desarrollado con JavaScript y Three.js. El jugador conduce un BMW M4 por dos niveles: Ciudad y Desierto.
 
-El proyecto se encuentra en desarrollo y tiene como objetivo incorporar diferentes desafíos de conducción, obstáculos y un sistema de progreso por niveles.
+## Tecnologías
 
-## Tecnologías utilizadas
+- JavaScript, HTML5 y CSS3
+- Three.js 0.160.0
+- Blender para editar modelos 3D
 
-- JavaScript
-- Three.js
-- HTML5
-- CSS3
-- Blender (edición de modelos 3D)
+## Funcionalidades
 
-## Funcionalidades implementadas
+- Dos niveles con cronómetro y cuenta regresiva.
+- Checkpoints en orden y flecha de navegación.
+- Obstáculos y detección de colisiones.
+- Medallas y récords guardados en el almacenamiento local del navegador (`localStorage`).
+- Menú principal con fondo animado.
 
-- Escenario urbano en 3D.
-- Vehículo BMW M4 controlado por el jugador.
-- Movimiento del vehículo mediante teclado.
-- Sistema de checkpoints.
-- Cronómetro de carrera.
-- Detección de superficies.
+## Controles
 
-## Cómo ejecutar el proyecto
+- **W / ↑:** acelerar
+- **S / ↓:** frenar o retroceder
+- **A / D / ← / →:** girar
 
-El videojuego requiere un servidor local para cargar correctamente los módulos de JavaScript y los modelos 3D.
+## Cómo ejecutar
 
-Desde la carpeta principal del proyecto, ejecutar:
+Se requiere un navegador de escritorio, conexión a internet para cargar Three.js desde jsDelivr y un servidor local. Desde la carpeta del proyecto, ejecuta:
 
 ```bash
 python -m http.server 8000
-```
-
-Luego abrir en el navegador:
-
-http://localhost:8000
-
-## Estado del proyecto
-
-En desarrollo.
